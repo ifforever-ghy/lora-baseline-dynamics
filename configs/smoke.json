@@ -1,0 +1,33 @@
+{
+  "mode": "smoke",
+  "data_seed": 2701,
+  "width": 32,
+  "depth": 1,
+  "sft_steps": 4,
+  "sft_lr": 0.0005,
+  "sft_batch": 8,
+  "sft_eval": 2,
+  "batch": 8,
+  "steps": 5,
+  "rank": 8,
+  "alpha": 16,
+  "eval_split": "val",
+  "lambda_addback": 1.0,
+  "phase": "smoke",
+  "seeds": [
+    0
+  ],
+  "lr": [
+    0.0005
+  ],
+  "arms": [
+    "D",
+    "G",
+    "H"
+  ],
+  "sha256": {
+    "sft": "5157d5ccac748685e6dec9b21d0e84f10c4989e172cbf69141476ceb7e5dec82",
+    "adapt": "49bc4e7c60f1b27ad5c8946c63e83ab28338e09742b8a3ac110c2813579de0db",
+    "val": "d019c1f4d97977e7ba75b0645deef848938c873093a88c6ebb52018803fc0fa0"
+  }
+}

@@ -1,0 +1,89 @@
+% Build from the repository root with pdflatex -output-directory=build docs/figures.tex
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=.76in,top=.62in,bottom=.62in]{geometry}
+\usepackage{booktabs,graphicx,amsmath,microtype,xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Shared prefixes in offline LoRA adaptation | Figures and tables}}
+\definecolor{navy}{HTML}{142E45}
+\definecolor{muted}{HTML}{465F73}
+\definecolor{sea}{HTML}{007A66}
+\definecolor{soft}{HTML}{E7F4F0}
+\definecolor{rule}{HTML}{C4D3DF}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\raggedright
+\newcommand{\head}[3]{%
+{\sffamily\bfseries\color{sea}\small OFFLINE LoRA \hspace{7pt} / \hspace{7pt} #1\hfill \color{muted} FIGURES AND TABLES \quad 0\thepage\par}
+\vspace{4pt}{\color{rule}\hrule height .7pt}\vspace{10pt}
+{\sffamily\bfseries\fontsize{18}{20}\selectfont #2\par}
+\vspace{5pt}{\fontsize{11}{13.4}\selectfont\color{muted}#3\par}\vspace{10pt}}
+\newcommand{\pic}[2]{\noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par}
+\newcommand{\captext}[3]{\vspace{4pt}{\fontsize{10}{12.1}\selectfont
+{\sffamily\bfseries\color{sea}#1}\hspace{6pt}\textbf{#2}\space #3\par}}
+\newcommand{\sub}[1]{\vspace{10pt}{\sffamily\bfseries\fontsize{12}{14}\selectfont #1\par}\vspace{5pt}}
+\newcommand{\note}[1]{\vspace{5pt}{\color{muted}\fontsize{9.6}{11.6}\selectfont #1\par}}
+\newcommand{\foot}[1]{\vfill{\color{rule}\hrule}\vspace{4pt}{\sffamily\color{muted}\fontsize{8.5}{10.5}\selectfont #1\par}}
+\newcommand{\highlight}[1]{\begingroup\setlength{\fboxsep}{9pt}\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\fontsize{10}{12.2}\selectfont #1}}\par\endgroup}
+\begin{document}\color{navy}
+\head{MECHANISM}{What happens to a shared answer prefix?}{Subtracting the mean reward removes direct supervision from identical prefixes. We test whether restoring those two tokens protects a trained decoder during LoRA adaptation.}
+\pic{1}{01_cancellation}
+\captext{Figure 1}{A real four-candidate training group.}{The prompt encodes a target sum of 429 and an anchor of 146. The second addend must be 146, 147 or 148. Only the first candidate is correct. Centered weights are shown before absolute-weight normalization. Later positions can still change earlier predictions through shared parameters.}
+\sub{A controlled comparison}
+A four-layer decoder learns arithmetic from 32,768 prompts. We freeze the selected base and train rank-eight query and value adapters for 200 steps. Each group has one or three correct candidates. D uses centered reward. G adds the positive log-likelihood loss for positions 1--2 to D. H adds it at positions 5--6 instead. G and H keep the seven-token denominator and use the same coefficient.
+\vfill
+\sub{Worked example \hfill \textcolor{muted}{Seed 109 \quad / \quad \texttt{904841=}}}
+All legal completions start with \texttt{06}. The three options are \texttt{063+841}, \texttt{062+842} and \texttt{061+843}. The generation \texttt{073+841} already fails at its second digit.
+\par\vspace{7pt}
+{\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Model & Greedy answer & Sum & Legal probability & Exit by position 2\\
+\midrule
+SFT base & \texttt{063+841} & 904 & 99.52\% & 0.03\%\\
+D \quad Centered & \texttt{073+841} & 914 & 15.04\% & 83.72\%\\
+\textcolor{sea}{G \quad Prefix} & \texttt{063+841} & 904 & 91.09\% & 0.76\%\\
+H \quad Later tokens & \texttt{073+841} & 914 & 15.32\% & 83.44\%\\
+\bottomrule
+\end{tabular*}\par}
+\note{Selected to illustrate a repair in the seed with the largest effect. Legal probability sums all three correct strings. This example does not estimate the typical gain.}
+\foot{Sources \quad \texttt{results/example\_group.csv} \enspace and \enspace \texttt{results/prompts20.csv} \hfill 8 bases \enspace / \enspace 57 adapters}
+\newpage
+\head{EXPLORATION}{Rank falls under both offline objectives}{Three training seeds share the same data. We vary the learning rate, then separate the weight given to a prompt from the sign given to its incorrect candidates.}
+\pic{.92}{02_dynamics}
+\captext{Figure 2}{Trajectories for reward-only A and centered D.}{Thick lines show seed means over eight query and value modules. Thin lines show individual seeds. Vertical guides mark step 25. Left overlap compares each subspace with step 5. At the smallest rate D retains more overlap than A (0.456 versus 0.335).}
+\vfill
+\pic{.96}{03_interaction}
+\captext{Figure 3}{The effect of equal prompt weighting depends on the contrast.}{Let $Y$ be effective rank at step 200 minus rank at step 25. With $k$ correct answers, A and C weight prompts by $k$. B and D give equal weight. The paired interaction $(Y_D-Y_C)-(Y_B-Y_A)$ is $+0.055$ at $5\times10^{-5}$ and $+0.441$ at $5\times10^{-4}$. Only three seeds inform each estimate.}
+\foot{Sources \quad \texttt{results/trajectories42.csv} \enspace and \enspace \texttt{results/runs57.csv} \hfill Seeds 11, 23, 47}
+\newpage
+\head{PAIRED REPLICATION}{The prefix term prevents most new errors}{Five new seeds each decode the same 1,024 fresh prompts at a learning rate of $5\times10^{-4}$. All prompts and legal answers differ from the exploratory test set. The target-sum pool is shared.}
+\pic{.97}{04_replication}
+\captext{Figure 4}{Paired gains depend on the seed.}{D, G and H make 41, 6 and 38 errors in 5,120 evaluations each. The bottom row gives total counts and mean gains. G corrects 35 of D's errors without introducing new ones, but 34 corrections come from seeds 97 and 109. Legal-answer probability rises in all five G versus D pairs.}
+\vfill
+\pic{.97}{05_positions}
+\captext{Figure 5}{Most recovered probability comes from the first two digits.}{First exit is the probability of first leaving the set of legal prefixes at a position. Panel a shows seed means. Panel b decomposes the reduction from D to G in percentage points (pp). The first two positions account for 0.906 of 0.975 pp overall, or 93.0\%. H has the smallest loss at positions 5--6 combined among adapters in every seed.}
+\vfill
+\highlight{The frozen SFT bases make zero greedy errors on this split. G reduces damage from centered adaptation. It still falls short of the original bases.}
+\foot{Sources \quad \texttt{results/probability20.csv} \enspace and \enspace \texttt{results/transitions57.csv} \hfill Seeds 59, 71, 83, 97, 109}
+\newpage
+\head{RESULTS}{Two test sets, two separate comparisons}{Each row uses paired model seeds. Counts sum greedy generations. Continuous metrics are seed means. The same prompts recur across seeds, so the number of evaluations overstates the number of independent observations.}
+\captext{Table 1}{All 42 exploratory runs.}{Three seeds per row and 3,072 evaluations per condition.}
+\vspace{7pt}
+{\renewcommand{\arraystretch}{1.18}\centering\input{tables/table1.tex}\par}
+\note{A and B train on correct candidates. C and D contrast correct and incorrect candidates. E and F remove direct positive supervision from B at positions 1--2 and 5--6, respectively. G and H add those terms to D.}
+\vfill
+\captext{Table 2}{Replication with 15 adapters and five supervised bases.}{Five paired seeds and 5,120 evaluations per condition. The SFT row has no LoRA update, so its geometry is undefined.}
+\vspace{7pt}
+{\renewcommand{\arraystretch}{1.18}\centering\input{tables/table2.tex}\par}
+\vfill
+\sub{Reading the columns}
+\textbf{Geometry.} Effective rank is $\exp(-\sum_i p_i\log p_i)$ with $p_i=\sigma_i^2/\sum_j \sigma_j^2$ for each adapter matrix. $Y$ is the change from step 25 to 200 with sample standard deviation across seeds. $L=\|U_5^\top U_{200}\|_F^2/8$ measures left-subspace overlap. Lower values indicate more rotation.
+\par\vspace{6pt}
+\textbf{Predictions.} Acc.\ measures exact greedy correctness. Valid is the summed probability of the three correct strings. Prefix counts errors first invalid at position 1 or 2. Exit sums first-exit probabilities over the indicated positions. Counts and probability masses answer different questions.
+\par\vspace{6pt}
+\textbf{Scope.} The motivation comes from Liu et al., \emph{Spectral and Subspace Dynamics of LoRA in Supervised Fine-Tuning and Reinforcement Learning} (arXiv:2611.08414). This study tests offline objectives on constructed arithmetic groups. It does not establish the same effects for online RL or pretrained language models.
+\foot{Build \quad \texttt{scripts/make\_figures.py} \enspace and \enspace \texttt{scripts/make\_tables.py} \hfill Data and code accompany the figures.}
+\end{document}

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+build/
+runs/
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk

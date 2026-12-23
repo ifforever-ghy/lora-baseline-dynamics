@@ -1,0 +1,39 @@
+{
+  "mode": "full",
+  "data_seed": 2701,
+  "width": 128,
+  "depth": 4,
+  "sft_steps": 5000,
+  "sft_lr": 0.0005,
+  "sft_batch": 128,
+  "sft_eval": 250,
+  "batch": 32,
+  "steps": 200,
+  "rank": 8,
+  "alpha": 16,
+  "eval_split": "test",
+  "lambda_addback": 1.0,
+  "phase": "replication",
+  "seeds": [
+    59,
+    71,
+    83,
+    97,
+    109
+  ],
+  "lr": [
+    0.0005
+  ],
+  "arms": [
+    "D",
+    "G",
+    "H"
+  ],
+  "test_seed": 570271,
+  "sha256": {
+    "sft": "5157d5ccac748685e6dec9b21d0e84f10c4989e172cbf69141476ceb7e5dec82",
+    "adapt": "49bc4e7c60f1b27ad5c8946c63e83ab28338e09742b8a3ac110c2813579de0db",
+    "val": "d019c1f4d97977e7ba75b0645deef848938c873093a88c6ebb52018803fc0fa0",
+    "test": "bd41eb7fe838d041bbd8c13c7b7c975d96a33acbda240146965155cb35da20b9"
+  }
+}
